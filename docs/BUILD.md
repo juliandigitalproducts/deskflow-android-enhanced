@@ -10,6 +10,8 @@ Paths and links in the excerpted README text are relative to the repository root
    ```bash
    git clone https://git.juliandigitalproducts.de/jdaniels/Deskflow-Android-Enhanced.git
    ```
+   Public mirror with a linear history on top of upstream:
+   `https://github.com/juliandigitalproducts/deskflow-android-enhanced`.
 2. Build the APK (requires JDK 17 & the Android SDK):
    ```bash
    ./gradlew :app:assembleRelease

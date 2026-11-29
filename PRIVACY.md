@@ -1,8 +1,8 @@
-# Privacy Policy – Deskflow Android Enhanced
+# Privacy Policy – Deskflow Android (Enhanced Fork)
 
 *Last updated: 10 November 2026*
 
-Deskflow Android Enhanced is an open-source app by juliandigitalproducts. It has **no user accounts, no analytics,
+Deskflow Android (Enhanced Fork) is an open-source app by juliandigitalproducts. It has **no user accounts, no analytics,
 no ads and no server of its own**. It is a fork of [jglanz/deskflow-android](https://github.com/jglanz/deskflow-android).
 
 ## What the app processes

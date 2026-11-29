@@ -1,6 +1,6 @@
 # License
 
-Deskflow Android (Enhanced) as a whole is distributed under the
+Deskflow Android (Enhanced Fork) as a whole is distributed under the
 **GNU General Public License, version 2** – the full text is in [`COPYING`](COPYING).
 
 Why GPL: the protocol layer of the client (the files under

@@ -1,4 +1,4 @@
-# Deskflow Android (Enhanced)
+# Deskflow Android (Enhanced Fork)
 
 Use the keyboard, mouse and trackpad of your desktop (e.g. your Mac) to control your Android phone or tablet,
 just like any other Deskflow screen. This app is a **near** fully functional
@@ -46,7 +46,7 @@ content scrolling, full mouse button support, automatic server discovery and TLS
 ## Download
 
 Signed APKs are attached to the releases:
-**[Releases](https://git.juliandigitalproducts.de/jdaniels/Deskflow-Android-Enhanced/releases)**
+**[Releases](https://git.juliandigitalproducts.de/jdaniels/Deskflow-Android-Enhanced/releases)** · [GitHub](https://github.com/juliandigitalproducts/deskflow-android-enhanced/releases)
 
 Open the link on your Android device and allow the installation from unknown sources.
 All releases since 1.1.0 are signed with the same private release key, so new versions install as an update

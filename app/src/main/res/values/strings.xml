@@ -24,8 +24,8 @@
   -->
 
 <resources>
-    <string name="ime_name" translatable="false">Deskflow</string>
-    <string name="app_name" translatable="false">Deskflow-Android-Enhanced</string>
+    <string name="ime_name" translatable="false">Deskflow Android (Enhanced Fork)</string>
+    <string name="app_name" translatable="false">Deskflow Android (Enhanced Fork)</string>
     <string name="title_activity_settings">Deskflow Settings</string>
 
     <string name="logo_content_desc">Logo</string>
