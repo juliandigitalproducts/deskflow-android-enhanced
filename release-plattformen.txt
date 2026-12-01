@@ -1,0 +1,11 @@
+# Expected assets of every public release (one line per file, <ver> = version X.Y.Z). The release job
+# (.forgejo/workflows/android.yml) stops before the release if one of them is missing; no Forgejo, no GitHub release.
+# SHA256SUMS.txt and SHA256SUMS.txt.minisig are written by the release job itself (release-dateien.sh signieren).
+# The Play Store AAB is never part of the public release ("privat:" = private file, not required for the release;
+# it only goes into the private repository jdaniels/PlayStore-Builds).
+Deskflow-Android-Enhanced-arm64-v8a-<ver>.apk
+Deskflow-Android-Enhanced-armeabi-v7a-<ver>.apk
+NOTICE.txt
+LICENSE.md
+COPYING.txt
+privat: Deskflow-Android-Enhanced-PlayStore-<ver>.aab

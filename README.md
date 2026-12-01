@@ -40,17 +40,25 @@ content scrolling, full mouse button support, automatic server discovery and TLS
 ## Requirements
 
 - Android 14 or newer
-- 64-bit ARM device (`arm64-v8a`)
+- ARM device: `arm64-v8a` (64-bit, almost all current phones and tablets) or `armeabi-v7a` (older 32-bit devices)
 - Deskflow on your desktop, running as server
 
 ## Download
 
-Signed APKs are attached to the releases:
+Signed APKs are attached to the releases, one per processor type: `Deskflow-Android-Enhanced-arm64-v8a-<version>.apk`
+(choose this one if unsure) and `Deskflow-Android-Enhanced-armeabi-v7a-<version>.apk`. The license files (`NOTICE.txt`,
+`LICENSE.md`, `COPYING.txt`) are attached as well; what changed is listed in [CHANGELOG.md](CHANGELOG.md).
+Since 1.1.8 every release also carries `SHA256SUMS.txt` and its minisign signature `SHA256SUMS.txt.minisig`; check a
+download with `minisign -Vm SHA256SUMS.txt -p minisign.pub` (key in this repository, also at
+https://juliandigitalproducts.de/open/public/minisign.pub) and `sha256sum -c --ignore-missing SHA256SUMS.txt`.
 **[Releases](https://git.juliandigitalproducts.de/jdaniels/Deskflow-Android-Enhanced/releases)** · [GitHub](https://github.com/juliandigitalproducts/deskflow-android-enhanced/releases)
 
 Open the link on your Android device and allow the installation from unknown sources.
 All releases since 1.1.0 are signed with the same private release key, so new versions install as an update
 over the existing app. Releases up to 1.0.15 used a public debug key – see the security notice above.
+Signierschlüssel liegen in der internen Schlüsselablage (Einrichtungsassistent, nur Administratoren); die
+Android-Release-Schlüssel stammen vom Neustart am 12.11.2026 (Deskflow: seit 1.1.0 unverändert) und bleiben gleich;
+der minisign-Schlüssel ist seit 30.11.2026 neu.
 
 > NOTE: If the original Deskflow Android app is installed, uninstall it first (different signature).
 

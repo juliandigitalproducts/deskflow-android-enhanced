@@ -54,6 +54,11 @@ fun which(executableName: String): Path {
   // return null // Not found in any PATH directory
 }
 
+/**
+ * Reads versionName (X.Y.Z) and the base versionCode from version.properties, the single version source.
+ * The base code is no longer derived from the version name (since 1.1.8): app/build.gradle.kts turns
+ * it into one code per output (base*10+1 armeabi-v7a, base*10+2 arm64-v8a, base*10+3 AAB).
+ */
 fun readVersionProperties(project: Project): Pair<String, Int> {
   val rootProject = project.rootProject
   val rootDir = rootProject.rootDir
@@ -66,20 +71,16 @@ fun readVersionProperties(project: Project): Pair<String, Int> {
     throw Error("version.properties file not found in root directory: $rootDir")
   }
 
-  val versionParts =
-    arrayOf("major", "minor", "patch").map { versionPartKey ->
-      props.getProperty(versionPartKey)
-        ?: throw Error("Missing version property: $versionPartKey")
-    }
-  val versionName = versionParts.joinToString(separator = ".")
-  val (major, minor, patch) = versionParts.map { it.toInt() }
-  // versionCode = M·10000 + mm·100 + pp: two digits each, otherwise codes collide or go backwards
-  // (code review D33).
-  require(minor in 0..99 && patch in 0..99) { "minor and patch must be 0..99 (got $versionName)" }
-  val versionCode = String.format("%d%02d%02d", major, minor, patch).toInt(10)
+  val versionName = props.getProperty("versionName")?.trim()
+    ?: throw Error("Missing version property: versionName")
+  require(Regex("""^\d+\.\d+\.\d+$""").matches(versionName)) { "versionName must be X.Y.Z (got $versionName)" }
+  val versionCode = props.getProperty("versionCode")?.trim()?.toIntOrNull()
+    ?: throw Error("Missing or invalid version property: versionCode")
+  // base*10+3 must stay below Android's limit of 2100000000
+  require(versionCode in 1..209_999_999) { "versionCode base out of range (got $versionCode)" }
   project.logger.info(
-    "Resolved (version=$versionName,versionCode=$versionCode)"
+    "Resolved (version=$versionName,versionCodeBase=$versionCode)"
   )
-  
+
   return Pair(versionName, versionCode)
 }

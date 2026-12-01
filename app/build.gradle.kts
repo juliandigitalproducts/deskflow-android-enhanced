@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 
+import com.android.build.api.variant.FilterConfiguration
 import com.android.ddmlib.AndroidDebugBridge
 import java.util.Properties
 import com.google.protobuf.gradle.id
@@ -51,7 +52,12 @@ protobuf {
   }
 }
 
-val (projectVersionName, projectVersionCode) = readVersionProperties(project)
+val (projectVersionName, projectVersionCodeBase) = readVersionProperties(project)
+
+// Release outputs (release conventions of 30.11.2026): one APK per ABI, no universal APK, no x86/x86_64; plus a Play Store AAB.
+// versionCode per output = base*10 + offset; the AAB uses the defaultConfig code (base*10+3).
+val releaseAbis = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2)
+val bundleVersionCodeOffset = 3
 
 android {
   namespace = "org.tfv.deskflow"
@@ -65,13 +71,28 @@ android {
     minSdk = 34
     targetSdk = 36
 
-    versionCode = projectVersionCode
+    versionCode = projectVersionCodeBase * 10 + bundleVersionCodeOffset
     versionName = projectVersionName
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
-
-    ndk { abiFilters += listOf("arm64-v8a") }
   }
+
+  // The app has no own native code, but AndroidX libraries ship small .so files (graphics.path, datastore),
+  // so the two APKs really differ per ABI.
+  // AGP 8.10 fails in :app:buildReleasePreBundle ("Sequence contains more than one matching element") when ABI
+  // splits are enabled in the same build as bundleRelease. The bundle therefore runs in its own Gradle call (see
+  // .forgejo/workflows/android.yml); the APK splits are off there (the AAB has no ABI splits anyway).
+  val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+  splits {
+    abi {
+      isEnable = !buildingBundle
+      reset()
+      include(*releaseAbis.keys.toTypedArray())
+      isUniversalApk = false
+    }
+  }
+  // The AAB ignores the APK splits: keep x86/x86_64 libraries out of the bundle as well.
+  packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } }
 
   // Release signing (code review D2, same model as EV Trigger Flows/BlackMyData): DESKFLOW_KEYSTORE_* env vars
   // (CI secrets) or ../deskflow-release.keystore.properties next to this repository. Without a
@@ -182,6 +203,18 @@ android {
   sourceSets { getByName("main") { proto { srcDir("src/main/proto") } } }
 
   lint { disable.add("NullSafeMutableLiveData") }
+}
+
+androidComponents {
+  onVariants { variant ->
+    variant.outputs.forEach { output ->
+      val abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+      if (abi != null) {
+        val offset = releaseAbis[abi] ?: throw GradleException("Unexpected ABI split: $abi")
+        output.versionCode.set(projectVersionCodeBase * 10 + offset)
+      }
+    }
+  }
 }
 
 dependencies {
@@ -306,47 +339,36 @@ tasks.register("installDebugEnableAccessibilityService") {
   }
 }
 
+// Copies the release outputs under their published names (release conventions of 30.11.2026):
+//   app/build/outputs/apk-ready/release/Deskflow-Android-Enhanced-<abi>-<version>.apk
+//   app/build/outputs/bundle-ready/release/Deskflow-Android-Enhanced-PlayStore-<version>.aab
 class RenameAABAction : Action<Task> {
   override fun execute(task: Task) {
-    val isBundle = task.name.startsWith("bundle")
-    val isAssemble = task.name.startsWith("assembleRelease")
-    if ((isAssemble || isBundle) && !task.name.contains("Rename")) {
-      val (outputFolder, ext, flavor) =
-        when {
-          isBundle ->
-            Triple(
-              "bundle",
-              "aab",
-              task.name.substring("bundle".length).lowercase(),
-            )
-          else ->
-            Triple(
-              "apk",
-              "apk",
-              task.name.substring("assemble".length).lowercase(),
-            )
-        }
-      val renameTaskName = "${task.name}Rename${ext.uppercase()}"
-      val layout = project.layout
-      val buildDir = layout.buildDirectory.asFile.get().absolutePath
-      val bundlePath = "${buildDir}/outputs/${outputFolder}/${flavor}/"
-      val readyPath =
-        file("${buildDir}/outputs/${outputFolder}-ready/${flavor}/")
-      // Signed builds are written as app-<flavor>.apk, unsigned ones as app-<flavor>-unsigned.apk.
-      val defaultAppBundleFilenames =
-        if (isAssemble) listOf("app-${flavor}.$ext", "app-${flavor}-unsigned.$ext") else listOf("app-${flavor}.$ext")
-      val appBundleFilename = "Deskflow-Android-Enhanced-$projectVersionName.$ext"
-      readyPath.mkdirs()
+    val isBundle = task.name == "bundleRelease"
+    val isAssemble = task.name == "assembleRelease"
+    if (!isAssemble && !isBundle) return
+    val outputFolder = if (isBundle) "bundle" else "apk"
+    val renameTaskName = "${task.name}Rename${if (isBundle) "AAB" else "APK"}"
+    val buildDir = project.layout.buildDirectory.asFile.get().absolutePath
+    val sourcePath = "${buildDir}/outputs/${outputFolder}/release/"
+    val readyPath = file("${buildDir}/outputs/${outputFolder}-ready/release/")
+    val app = "Deskflow-Android-Enhanced"
+    val version = projectVersionName
 
-      tasks.register<Copy>(renameTaskName) {
-        from(bundlePath)
-        include(defaultAppBundleFilenames)
-        destinationDir = readyPath
-        rename { appBundleFilename }
+    tasks.register<Copy>(renameTaskName) {
+      from(sourcePath)
+      destinationDir = readyPath
+      if (isBundle) {
+        include("app-release.aab")
+        rename { "$app-PlayStore-$version.aab" }
+      } else {
+        // signed: app-<abi>-release.apk, unsigned: app-<abi>-release-unsigned.apk
+        include("app-*-release.apk", "app-*-release-unsigned.apk")
+        rename(Regex("""^app-(.+)-release(-unsigned)?\.apk$""").toPattern(), "$app-$1-$version.apk")
       }
-
-      task.finalizedBy(renameTaskName)
     }
+
+    task.finalizedBy(renameTaskName)
   }
 }
 
