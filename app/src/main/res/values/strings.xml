@@ -126,5 +126,9 @@
     <string name="settings_screen_scroll_smoothing_label">Smoothing: %1$d%%</string>
     <string name="settings_screen_scroll_smoothing_description">Higher is smoother, but reacts a bit later. Affects modes 1–3 (and the pause between pages in mode 5).</string>
     <string name="settings_screen_plaintext_warning">Without TLS everything is sent unencrypted: anyone in the same network could read the shared clipboard or send input to this device. Turn TLS on in Deskflow on the computer and here.</string>
+    <string name="settings_screen_plaintext_confirm_title">Connect without encryption?</string>
+    <string name="settings_screen_plaintext_confirm_text">Everything you type on this device, passwords included, and the shared clipboard would travel through the network in plain text. Only do this in a network you fully trust.</string>
+    <string name="settings_screen_plaintext_confirm_yes">Without encryption</string>
+    <string name="settings_screen_plaintext_confirm_no">Keep TLS</string>
     <string name="settings_screen_forget_trusted_servers">Forget trusted server certificates (%1$d)</string>
 </resources>

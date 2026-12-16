@@ -198,6 +198,9 @@ fun SettingsScreen(
       var address by remember(screenValue) { mutableStateOf(screenValue.server.address) }
       var port by remember(screenValue) { mutableIntStateOf(screenValue.server.port) }
       var useTls by remember(screenValue) { mutableStateOf(screenValue.server.useTls) }
+      // Code review D2: switching TLS off (or picking a plain server) needs one explicit confirmation – keystrokes,
+      // passwords included, would travel in plain text.
+      var confirmPlaintext by remember { mutableStateOf(false) }
       var autoDiscover by remember(screenValue) { mutableStateOf(screenValue.server.autoDiscover) }
       val scrollValue = uiState.scroll
       var scrollInvertY by remember(scrollValue) { mutableStateOf(scrollValue.invertY) }
@@ -468,11 +471,39 @@ fun SettingsScreen(
                   Checkbox(
                     checked = useTls,
                     onCheckedChange = {
-                      useTls = it
-                      isDirty = true
+                      if (it) {
+                        useTls = true
+                        isDirty = true
+                      } else {
+                        confirmPlaintext = true
+                      }
                     },
                   )
                 }
+              }
+
+              if (confirmPlaintext) {
+                androidx.compose.material3.AlertDialog(
+                  onDismissRequest = { confirmPlaintext = false },
+                  title = { Text(stringResource(R.string.settings_screen_plaintext_confirm_title)) },
+                  text = { Text(stringResource(R.string.settings_screen_plaintext_confirm_text)) },
+                  confirmButton = {
+                    androidx.compose.material3.TextButton(
+                      onClick = {
+                        confirmPlaintext = false
+                        useTls = false
+                        isDirty = true
+                      }
+                    ) {
+                      Text(stringResource(R.string.settings_screen_plaintext_confirm_yes))
+                    }
+                  },
+                  dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { confirmPlaintext = false }) {
+                      Text(stringResource(R.string.settings_screen_plaintext_confirm_no))
+                    }
+                  },
+                )
               }
 
               if (!useTls) {
@@ -585,7 +616,9 @@ fun SettingsScreen(
                       .clickable {
                         address = server.address
                         port = server.port
-                        if (server.verified) useTls = server.useTls
+                        if (server.verified) {
+                          if (server.useTls || !useTls) useTls = server.useTls else confirmPlaintext = true
+                        }
                         isDirty = true
                       }
                       .padding(horizontal = 12.dp, vertical = 8.dp),

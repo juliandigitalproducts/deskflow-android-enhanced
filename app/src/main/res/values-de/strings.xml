@@ -98,5 +98,9 @@
     <string name="settings_screen_scroll_smoothing_label">Glättung: %1$d %%</string>
     <string name="settings_screen_scroll_smoothing_description">Höher ist flüssiger, reagiert aber etwas später. Wirkt in den Modi 1–3 (und auf die Pause zwischen den Seiten in Modus 5).</string>
     <string name="settings_screen_plaintext_warning">Ohne TLS wird alles unverschlüsselt gesendet: Jeder im selben Netzwerk könnte die geteilte Zwischenablage mitlesen oder Eingaben an dieses Gerät senden. Schalte TLS in Deskflow auf dem Computer und hier ein.</string>
+    <string name="settings_screen_plaintext_confirm_title">Ohne Verschlüsselung verbinden?</string>
+    <string name="settings_screen_plaintext_confirm_text">Alles, was du auf diesem Gerät tippst, auch Passwörter, und die geteilte Zwischenablage gingen unverschlüsselt durchs Netzwerk. Mach das nur in einem Netzwerk, dem du voll vertraust.</string>
+    <string name="settings_screen_plaintext_confirm_yes">Ohne Verschlüsselung</string>
+    <string name="settings_screen_plaintext_confirm_no">TLS behalten</string>
     <string name="settings_screen_forget_trusted_servers">Vertraute Server-Zertifikate vergessen (%1$d)</string>
 </resources>

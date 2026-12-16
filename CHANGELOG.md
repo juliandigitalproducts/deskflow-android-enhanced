@@ -1,5 +1,10 @@
 # Changelog – Deskflow Android (Enhanced Fork)
 
+## 1.1.9
+
+- Mehr Sicherheit: Bevor eine Verbindung ohne Verschlüsselung (ohne TLS) eingerichtet wird, fragt die App einmal
+  ausdrücklich nach, weil Tastatureingaben und Passwörter sonst lesbar durchs Netzwerk gingen.
+
 ## 1.1.8
 
 Mit dieser Version steuerst du dein Android-Smartphone oder -Tablet mit Tastatur, Maus und Trackpad deines

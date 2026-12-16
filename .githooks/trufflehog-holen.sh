@@ -18,6 +18,17 @@ if [ -x "$DEST/trufflehog" ] && [ "$("$DEST/trufflehog" --version 2>&1)" = "truf
   echo "trufflehog $VERSION vorhanden."
   exit 0
 fi
+# Mac-Runner (leichte Jobs, seit 30.11.2026): Homebrew-trufflehog in GENAU der gepinnten Version benutzen statt
+# herunterzuladen (kein GitHub-Zugriff vom Mac). Andere Version → Abbruch mit Hinweis (kein Download auf macOS).
+if [ "$(uname -s)" = Darwin ] && P=$(PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" command -v trufflehog); then
+  if [ "$("$P" --version 2>&1)" = "trufflehog $VERSION" ]; then
+    mkdir -p "$DEST"; ln -sf "$P" "$DEST/trufflehog"
+    echo "trufflehog $VERSION vorhanden (Homebrew: $P)."
+    exit 0
+  fi
+  echo "::error::trufflehog-holen.sh: Homebrew-trufflehog hat nicht die gepinnte Version $VERSION ($P) – auf dem Mac 'brew upgrade/pin trufflehog' passend machen." >&2
+  exit 1
+fi
 case "$(uname -s)-$(uname -m)" in
   Linux-aarch64|Linux-arm64) arch=linux_arm64; sum=$SHA256_linux_arm64 ;;
   Linux-x86_64) arch=linux_amd64; sum=$SHA256_linux_amd64 ;;

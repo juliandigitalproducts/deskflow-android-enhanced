@@ -16,6 +16,17 @@ if [ -x "$DEST/gitleaks" ] && [ "$("$DEST/gitleaks" version 2>/dev/null)" = "$VE
   echo "gitleaks $VERSION vorhanden."
   exit 0
 fi
+# Mac-Runner (leichte Jobs, seit 30.11.2026): Homebrew-gitleaks in GENAU der gepinnten Version benutzen statt
+# herunterzuladen (kein GitHub-Zugriff vom Mac). Andere Version → Abbruch mit Hinweis (kein Download auf macOS).
+if [ "$(uname -s)" = Darwin ] && P=$(PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" command -v gitleaks); then
+  if [ "$("$P" version)" = "$VERSION" ]; then
+    mkdir -p "$DEST"; ln -sf "$P" "$DEST/gitleaks"
+    echo "gitleaks $VERSION vorhanden (Homebrew: $P)."
+    exit 0
+  fi
+  echo "::error::gitleaks-holen.sh: Homebrew-gitleaks hat nicht die gepinnte Version $VERSION ($P) – auf dem Mac 'brew upgrade/pin gitleaks' passend machen." >&2
+  exit 1
+fi
 case "$(uname -s)-$(uname -m)" in
   Linux-aarch64|Linux-arm64) arch=linux_arm64; sum=$SHA256_linux_arm64 ;;
   Linux-x86_64) arch=linux_x64; sum=$SHA256_linux_x64 ;;
